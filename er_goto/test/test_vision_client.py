@@ -3,11 +3,28 @@
 
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from threading import Thread
-from unittest.mock import patch
+from unittest.mock import PropertyMock, patch
 
 import pytest
 
 from er_goto.vision_client import Point, VisionError, VisionFatalError, VisionPointer
+
+
+def test_loads_responses_before_audio_starts_without_sending_a_request():
+    with patch('openai.OpenAI') as sdk:
+        responses = PropertyMock()
+        type(sdk.return_value).responses = responses
+        pointer = VisionPointer(api_key='test')
+        responses.assert_called_once_with()
+        create = responses.return_value.create
+        create.assert_not_called()
+
+        create.return_value.status = 'completed'
+        create.return_value.output_text = '[]'
+        pointer.point(b'JPEG', 'the sofa')
+        pointer.ask(b'JPEG', 'What do you see?')
+        responses.assert_called_once_with()
+        assert create.call_count == 2
 
 
 def test_camera_request_uses_astra_fast_medium():

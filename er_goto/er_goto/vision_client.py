@@ -111,8 +111,11 @@ class VisionPointer:
 
         # No brotli: the SDK's HTTP client needs brotli >= 1.2.0 to decode it and the X5's
         # system python3-brotli is 1.0.9, which fails with a TypeError on every answer.
-        self._client = openai.OpenAI(api_key=api_key, timeout=timeout, max_retries=retries,
-                                     default_headers={'Accept-Encoding': 'gzip, deflate'})
+        client = openai.OpenAI(api_key=api_key, timeout=timeout, max_retries=retries,
+                               default_headers={'Accept-Encoding': 'gzip, deflate'})
+        # Load the SDK's lazy Responses module before WebRTC starts. On the X5
+        # importing it during the first vision request can starve microphone reads.
+        self._responses = client.responses
         self._openai = openai
         self._model = model
         self._reasoning_effort = reasoning_effort
@@ -137,7 +140,7 @@ class VisionPointer:
         """The model's text answer to prompt about the picture."""
         jpeg = base64.b64encode(jpeg_bytes).decode('ascii')
         try:
-            response = self._client.responses.create(
+            response = self._responses.create(
                 model=self._model,
                 service_tier=self._service_tier,
                 reasoning={'effort': reasoning_effort},
