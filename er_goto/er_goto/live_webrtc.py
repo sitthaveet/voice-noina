@@ -81,8 +81,9 @@ async def _answer(session, sdp):
 
 
 class LivePeer:
-    def __init__(self, audio, camera, log):
+    def __init__(self, audio, camera, log, playback_rate=16000):
         self.audio = audio
+        self.playback_rate = playback_rate  # Hz of the PCM given to audio.play
         self.camera = camera
         self.log = log
         self.inbox = asyncio.Queue()
@@ -164,7 +165,7 @@ class LivePeer:
             self.video.sender.replaceTrack(video)
 
     async def playback(self):
-        resampler = av.AudioResampler(format='s16', layout='mono', rate=16000)
+        resampler = av.AudioResampler(format='s16', layout='mono', rate=self.playback_rate)
         while True:
             frame = await self.sound.receiver.track.recv()
             for chunk in resampler.resample(frame):
