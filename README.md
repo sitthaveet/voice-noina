@@ -113,6 +113,7 @@ Stop the dry run and its topic monitor with **Ctrl+C**. Confirm manual walking a
 | Path | Responsibility |
 | --- | --- |
 | [`er_goto/`](er_goto/README.md) | Voice, visual navigation, velocity publishing, parameters, safety details, and tests |
+| [`q1_voice/`](q1_voice/README.md) | Thai voice conversation for the PrimeBOT Q1, sharing the GPT-Live connection code |
 | `src/inference/` | Policy inference and robot-specific hardware configuration |
 | `src/motors/`, `src/imu/`, `src/camera/` | Hardware drivers and camera integration |
 | `tools/`, `scripts/` | Startup scripts, SDK examples, and motor zeroing |
